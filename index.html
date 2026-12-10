@@ -1,0 +1,1108 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PETCARE — Parvarish va Davolash Platformasi</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://unpkg.com/lucide@latest"></script>
+<style>
+  :root{
+    --primary:#20A779; --primary-dark:#137C5A; --secondary:#E8F7F0;
+    --bg:#F8FAF9; --surface:#FFFFFF; --text:#182B24; --text2:#77847E;
+    --border:#E5ECE8; --warning:#F4B740; --danger:#E85D5D;
+  }
+  body{background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,'Segoe UI',sans-serif;}
+  .card{background:var(--surface);border:1px solid var(--border);border-radius:1rem;box-shadow:0 1px 3px rgba(0,0,0,.04);}
+  .btn-primary{background:var(--primary);color:#fff;border-radius:.75rem;padding:.65rem 1.25rem;font-weight:600;transition:.2s;display:inline-flex;align-items:center;gap:.5rem;cursor:pointer;border:none;}
+  .btn-primary:hover{background:var(--primary-dark);}
+  .btn-secondary{background:var(--secondary);color:var(--primary-dark);border-radius:.75rem;padding:.65rem 1.25rem;font-weight:600;transition:.2s;display:inline-flex;align-items:center;gap:.5rem;cursor:pointer;border:none;}
+  .btn-secondary:hover{background:#d5efe2;}
+  .btn-outline{border:1px solid var(--border);border-radius:.75rem;padding:.65rem 1.25rem;font-weight:600;transition:.2s;display:inline-flex;align-items:center;gap:.5rem;background:#fff;cursor:pointer;}
+  .btn-outline:hover{border-color:var(--primary);color:var(--primary);}
+  .input{width:100%;border:1px solid var(--border);border-radius:.75rem;padding:.65rem .9rem;background:#fff;transition:.2s;font-size:.95rem;}
+  .input:focus{outline:none;border-color:var(--primary);box-shadow:0 0 0 3px rgba(32,167,121,.12);}
+  .chip{display:inline-flex;align-items:center;gap:.4rem;padding:.35rem .8rem;border-radius:999px;font-size:.8rem;font-weight:600;}
+  .chip-green{background:var(--secondary);color:var(--primary-dark);}
+  .chip-yellow{background:#FEF6E4;color:#8a6a1f;}
+  .chip-red{background:#FDECEC;color:#a13b3b;}
+  .chip-blue{background:#E8F0FE;color:#2c5aa0;}
+  .fade-in{animation:fi .35s ease;}
+  @keyframes fi{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+  .toast{position:fixed;bottom:1.5rem;right:1.5rem;z-index:9999;background:#182B24;color:#fff;padding:.85rem 1.2rem;border-radius:.75rem;box-shadow:0 10px 30px rgba(0,0,0,.2);animation:fi .25s;max-width:90vw;}
+  .sidebar-link{display:flex;align-items:center;gap:.7rem;padding:.65rem .9rem;border-radius:.6rem;font-weight:500;color:var(--text2);transition:.15s;cursor:pointer;font-size:.9rem;}
+  .sidebar-link:hover{background:var(--secondary);color:var(--primary-dark);}
+  .sidebar-link.active{background:var(--primary);color:#fff;}
+  .modal-overlay{position:fixed;inset:0;background:rgba(24,43,36,.45);display:flex;align-items:center;justify-content:center;z-index:9000;padding:1rem;}
+  .modal{background:#fff;border-radius:1rem;max-width:520px;width:100%;max-height:90vh;overflow:auto;padding:1.5rem;}
+  .star{color:var(--warning);}
+  .page{display:none;}
+  .page.active{display:block;}
+  .footer-link{display:block;cursor:pointer;transition:color .2s;}
+  .footer-link:hover{color:var(--primary);}
+  .admin-stat-card{background:#fff;border:1px solid var(--border);border-radius:1rem;padding:1.25rem;transition:.2s;}
+  .admin-stat-card:hover{transform:translateY(-2px);box-shadow:0 4px 12px rgba(0,0,0,.06);}
+  .admin-table{width:100%;border-collapse:collapse;}
+  .admin-table th{text-align:left;padding:.75rem;background:var(--secondary);font-size:.8rem;font-weight:700;color:var(--primary-dark);}
+  .admin-table td{padding:.75rem;border-top:1px solid var(--border);font-size:.85rem;}
+  .admin-table tr:hover{background:#fafdfb;}
+  .admin-mob-tab{padding:.5rem .9rem;border-radius:.6rem;font-size:.8rem;font-weight:600;white-space:nowrap;cursor:pointer;border:none;background:var(--secondary);color:var(--primary-dark);}
+  .admin-mob-tab.active{background:var(--primary);color:#fff;}
+  /* Admin alohida rejim */
+  body.admin-mode #mainSite { display: none !important; }
+  body.admin-mode #adminScreen { display: block !important; }
+  #adminScreen { display: none; }
+</style>
+</head>
+<body>
+
+<!-- ============ ASOSIY SAYT ============ -->
+<div id="mainSite">
+
+<!-- NAVBAR (Admin tugmasi olib tashlandi) -->
+<header class="sticky top-0 z-50 bg-white/90 backdrop-blur border-b" style="border-color:var(--border)">
+  <div class="max-w-7xl mx-auto px-4 h-16 flex items-center justify-between gap-4">
+    <div class="flex items-center gap-2 cursor-pointer" onclick="navigate('home')">
+      <div class="w-9 h-9 rounded-xl flex items-center justify-center" style="background:var(--primary)">
+        <i data-lucide="paw-print" class="w-5 h-5 text-white"></i>
+      </div>
+      <div>
+        <div class="font-extrabold tracking-tight leading-none">PETCARE</div>
+        <div class="text-[10px] leading-none" style="color:var(--text2)">Parvarish va davolash</div>
+      </div>
+    </div>
+
+    <nav class="hidden lg:flex items-center gap-1">
+      <a class="px-3 py-2 rounded-lg text-sm font-medium hover:bg-gray-50 cursor-pointer" onclick="navigate('home')">Bosh sahifa</a>
+      <a class="px-3 py-2 rounded-lg text-sm font-medium hover:bg-gray-50 cursor-pointer" onclick="navigate('vets')">Veterinarlar</a>
+      <a class="px-3 py-2 rounded-lg text-sm font-medium hover:bg-gray-50 cursor-pointer" onclick="navigate('treatment')">Davolash</a>
+      <a class="px-3 py-2 rounded-lg text-sm font-medium hover:bg-gray-50 cursor-pointer" onclick="navigate('nutrition')">To'g'ri ozuqa</a>
+      <a class="px-3 py-2 rounded-lg text-sm font-medium hover:bg-gray-50 cursor-pointer" onclick="navigate('care')">Parvarish</a>
+      <a class="px-3 py-2 rounded-lg text-sm font-medium hover:bg-gray-50 cursor-pointer" onclick="navigate('vet-chat')">🐾 AI Vet</a>
+      <a class="px-3 py-2 rounded-lg text-sm font-medium hover:bg-gray-50 cursor-pointer" onclick="navigate('adoption')">Adoption</a>
+      <a class="px-3 py-2 rounded-lg text-sm font-medium hover:bg-gray-50 cursor-pointer" onclick="navigate('lost')">Lost & Found</a>
+      <a class="px-3 py-2 rounded-lg text-sm font-medium hover:bg-gray-50 cursor-pointer" onclick="navigate('contact')">Aloqa</a>
+    </nav>
+
+    <div class="flex items-center gap-2">
+      <button class="lg:hidden btn-outline !py-2 !px-3" onclick="toggleMobile()">
+        <i data-lucide="menu" class="w-5 h-5"></i>
+      </button>
+    </div>
+  </div>
+  <div id="mobileMenu" class="hidden lg:hidden border-t px-4 py-3 space-y-1" style="border-color:var(--border)">
+    <a class="block px-3 py-2 rounded-lg text-sm font-medium hover:bg-gray-50" onclick="navigate('home')">Bosh sahifa</a>
+    <a class="block px-3 py-2 rounded-lg text-sm font-medium hover:bg-gray-50" onclick="navigate('vets')">Veterinarlar</a>
+    <a class="block px-3 py-2 rounded-lg text-sm font-medium hover:bg-gray-50" onclick="navigate('treatment')">Davolash</a>
+    <a class="block px-3 py-2 rounded-lg text-sm font-medium hover:bg-gray-50" onclick="navigate('nutrition')">To'g'ri ozuqa</a>
+    <a class="block px-3 py-2 rounded-lg text-sm font-medium hover:bg-gray-50" onclick="navigate('care')">Parvarish</a>
+    <a class="block px-3 py-2 rounded-lg text-sm font-medium hover:bg-gray-50" onclick="navigate('vet-chat')">🐾 AI Vet Chat</a>
+    <a class="block px-3 py-2 rounded-lg text-sm font-medium hover:bg-gray-50" onclick="navigate('adoption')">Adoption</a>
+    <a class="block px-3 py-2 rounded-lg text-sm font-medium hover:bg-gray-50" onclick="navigate('lost')">Lost & Found</a>
+    <a class="block px-3 py-2 rounded-lg text-sm font-medium hover:bg-gray-50" onclick="navigate('contact')">Aloqa</a>
+  </div>
+</header>
+
+<main class="max-w-7xl mx-auto px-4 py-8 min-h-[70vh]">
+
+<!-- HOME -->
+<section id="page-home" class="page active fade-in">
+  <div class="grid lg:grid-cols-2 gap-10 items-center">
+    <div>
+      <span class="chip chip-green mb-4"><i data-lucide="heart" class="w-3.5 h-3.5"></i> Parvarish va davolash platformasi</span>
+      <h1 class="text-4xl md:text-5xl font-extrabold leading-tight mt-4">Har bir hayvon<br><span style="color:var(--primary)">eng yaxshi parvarishga</span><br>loyiq.</h1>
+      <p class="mt-4 text-lg" style="color:var(--text2)">Veterinarlar, davolash, to'g'ri ozuqa, parvarish va AI maslahat — barchasi bitta platformada.</p>
+      <div class="flex flex-wrap gap-3 mt-6">
+        <button class="btn-primary" onclick="navigate('vets')"><i data-lucide="stethoscope" class="w-5 h-5"></i> Veterinar topish</button>
+        <button class="btn-secondary" onclick="navigate('vet-chat')"><i data-lucide="sparkles" class="w-5 h-5"></i> AI dan maslahat</button>
+      </div>
+      <div class="grid grid-cols-3 gap-4 mt-10">
+        <div><div class="text-2xl font-extrabold" style="color:var(--primary)">2,400+</div><div class="text-xs" style="color:var(--text2)">Ro'yxatdan o'tgan uy hayvonlari</div></div>
+        <div><div class="text-2xl font-extrabold" style="color:var(--primary)">180+</div><div class="text-xs" style="color:var(--text2)">Veterinarlar</div></div>
+        <div><div class="text-2xl font-extrabold" style="color:var(--primary)">4.9★</div><div class="text-xs" style="color:var(--text2)">O'rtacha reyting</div></div>
+      </div>
+    </div>
+    <div class="relative">
+      <img src="https://images.unsplash.com/photo-1543466835-00a7907e9de1?w=800&q=80" alt="Dog" class="rounded-3xl w-full h-[420px] object-cover shadow-xl">
+      <div class="absolute -bottom-6 -left-6 card p-4 hidden md:flex items-center gap-3">
+        <div class="w-10 h-10 rounded-full flex items-center justify-center" style="background:var(--secondary)"><i data-lucide="check-circle" class="w-5 h-5" style="color:var(--primary)"></i></div>
+        <div><div class="font-bold text-sm">Verified vets</div><div class="text-xs" style="color:var(--text2)">Tekshirilgan mutaxassislar</div></div>
+      </div>
+    </div>
+  </div>
+  <h2 class="text-2xl font-extrabold mt-16 mb-4">Asosiy bo'limlar</h2>
+  <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-4" id="servicesGrid"></div>
+  <h2 class="text-2xl font-extrabold mt-12 mb-4">Mashhur veterinarlar</h2>
+  <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-4" id="vetsPreview"></div>
+  <div class="card p-8 mt-12 text-center" style="background:var(--secondary)">
+    <h2 class="text-2xl font-extrabold">Foydali maslahatlardan xabardor bo'ling</h2>
+    <p class="mt-2" style="color:var(--text2)">Newsletterga obuna bo'ling.</p>
+    <form class="flex gap-2 max-w-md mx-auto mt-4" onsubmit="event.preventDefault();toast('Obuna bo\'ldingiz! Rahmat 🐾');this.reset()">
+      <input class="input" type="email" placeholder="Email manzilingiz" required>
+      <button class="btn-primary whitespace-nowrap">Obuna</button>
+    </form>
+  </div>
+</section>
+
+<!-- VETS -->
+<section id="page-vets" class="page fade-in">
+  <h1 class="text-3xl font-extrabold mb-2">Veterinarlar</h1>
+  <p style="color:var(--text2)" class="mb-6">Malakali veterinarlar.</p>
+  <div class="card p-4 mb-6 grid md:grid-cols-4 gap-3">
+    <input class="input" id="vetSearch" placeholder="Ism bo'yicha qidirish..." oninput="renderVets()">
+    <select class="input" id="vetSpec" onchange="renderVets()"><option value="">Barcha mutaxassisliklar</option></select>
+    <select class="input" id="vetCity" onchange="renderVets()"><option value="">Barcha shaharlar</option></select>
+    <select class="input" id="vetSort" onchange="renderVets()">
+      <option value="rating">Reyting</option>
+      <option value="price-asc">Narx ↑</option>
+      <option value="price-desc">Narx ↓</option>
+    </select>
+  </div>
+  <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-4" id="vetsGrid"></div>
+</section>
+
+<!-- VET DETAIL -->
+<section id="page-vet-detail" class="page fade-in">
+  <button class="btn-outline mb-4" onclick="navigate('vets')"><i data-lucide="arrow-left" class="w-4 h-4"></i> Orqaga</button>
+  <div id="vetDetailContent"></div>
+</section>
+
+<!-- TREATMENT -->
+<section id="page-treatment" class="page fade-in">
+  <h1 class="text-3xl font-extrabold mb-2">Davolash</h1>
+  <p style="color:var(--text2)" class="mb-6">Kasalliklar va davolash.</p>
+  <div class="flex gap-2 mb-6 overflow-x-auto pb-2" id="treatmentTabs"></div>
+  <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-4" id="treatmentGrid"></div>
+</section>
+
+<!-- NUTRITION -->
+<section id="page-nutrition" class="page fade-in">
+  <h1 class="text-3xl font-extrabold mb-2">To'g'ri oziqlantirish</h1>
+  <p style="color:var(--text2)" class="mb-6">Har bir hayvon turi uchun.</p>
+  <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-4" id="nutritionGrid"></div>
+  <div class="card p-6 mt-8" style="background:var(--secondary)">
+    <h3 class="font-bold mb-3">⚠️ Umumiy qoidalar</h3>
+    <ul class="text-sm space-y-2" style="color:var(--text2)">
+      <li>• Har doim toza va yangi suv bo'lsin</li>
+      <li>• Ovqatni birdan o'zgartirmang</li>
+      <li>• Yoshi va vazniga mos ozuqa tanlang</li>
+      <li>• Zaharli: shokolad, piyoz, uzum, avokado</li>
+    </ul>
+  </div>
+</section>
+
+<!-- CARE -->
+<section id="page-care" class="page fade-in">
+  <h1 class="text-3xl font-extrabold mb-2">Yaxshi parvarish</h1>
+  <p style="color:var(--text2)" class="mb-6">Maslahatlar.</p>
+  <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-4" id="careGrid"></div>
+</section>
+
+<!-- AI VET -->
+<section id="page-vet-chat" class="page fade-in">
+  <div class="grid lg:grid-cols-3 gap-6">
+    <div class="lg:col-span-1">
+      <div class="card p-5">
+        <h1 class="text-xl font-extrabold mb-1">AI Vet Chat</h1>
+        <p class="text-sm mb-4" style="color:var(--text2)">Rasm yuklang va maslahat oling.</p>
+        <label class="block cursor-pointer">
+          <div id="chatImagePreview" class="border-2 border-dashed rounded-xl h-48 flex items-center justify-center text-center relative overflow-hidden" style="border-color:var(--border);background:var(--secondary)">
+            <div><i data-lucide="image-plus" class="w-8 h-8 mx-auto" style="color:var(--primary)"></i><div class="text-xs mt-2" style="color:var(--text2)">Rasm yuklash uchun bosing</div></div>
+          </div>
+          <input type="file" accept="image/*" class="hidden" id="chatImageInput" onchange="handleChatImage(event)">
+        </label>
+        <div class="mt-4 space-y-2">
+          <div><label class="text-xs font-semibold">Hayvon turi</label>
+            <select class="input" id="chatSpecies">
+              <option value="It">It 🐕</option><option value="Mushuk">Mushuk 🐈</option>
+              <option value="Quyon">Quyon 🐇</option><option value="Parrot">To'ti 🦜</option>
+              <option value="Boshqa">Boshqa</option>
+            </select>
+          </div>
+          <div><label class="text-xs font-semibold">Yoshi</label><input class="input" id="chatAge" placeholder="2 yosh"></div>
+          <div><label class="text-xs font-semibold">Zoti (ixtiyoriy)</label><input class="input" id="chatBreed" placeholder="Labrador"></div>
+          <div><label class="text-xs font-semibold">Belgilar</label><textarea class="input" id="chatSymptoms" rows="3" placeholder="2 kundan beri ovqat yemayapti..."></textarea></div>
+          <button class="btn-primary w-full justify-center" id="chatSubmitBtn" onclick="analyzePet()"><i data-lucide="sparkles" class="w-4 h-4"></i> AI dan maslahat olish</button>
+          <div class="text-[11px] text-center" style="color:var(--text2)">⚠️ Faqat ma'lumot uchun.</div>
+        </div>
+      </div>
+    </div>
+    <div class="lg:col-span-2">
+      <div class="card p-5 h-full min-h-[500px] flex flex-col">
+        <div class="flex items-center gap-2 mb-3 pb-3 border-b" style="border-color:var(--border)">
+          <div class="w-9 h-9 rounded-full flex items-center justify-center" style="background:var(--secondary)"><i data-lucide="bot" class="w-5 h-5" style="color:var(--primary)"></i></div>
+          <div><div class="font-bold text-sm">PETCARE AI Vet</div><div class="text-xs" style="color:var(--text2)">Onlayn • 24/7</div></div>
+        </div>
+        <div id="chatMessages" class="flex-1 overflow-y-auto space-y-3" style="max-height:600px">
+          <div class="flex gap-2">
+            <div class="w-8 h-8 rounded-full flex items-center justify-center shrink-0" style="background:var(--secondary)"><i data-lucide="bot" class="w-4 h-4" style="color:var(--primary)"></i></div>
+            <div class="bg-gray-50 rounded-xl p-3 max-w-[85%]"><div class="text-sm">Salom! 🐾 Rasm yuklang va belgilarni yozing.</div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ADOPTION -->
+<section id="page-adoption" class="page fade-in">
+  <h1 class="text-3xl font-extrabold mb-2">Adoption</h1>
+  <p style="color:var(--text2)" class="mb-6">Bu — sotib olish emas, balki yangi oila berish.</p>
+  <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-4" id="adoptionGrid"></div>
+</section>
+
+<!-- LOST -->
+<section id="page-lost" class="page fade-in">
+  <div class="flex flex-wrap items-center justify-between gap-3 mb-6">
+    <div><h1 class="text-3xl font-extrabold mb-2">Lost & Found</h1><p style="color:var(--text2)">E'lonlar.</p></div>
+    <button class="btn-primary" onclick="openModal('lost')"><i data-lucide="plus" class="w-4 h-4"></i> E'lon qo'shish</button>
+  </div>
+  <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-4" id="lostGrid"></div>
+</section>
+
+<!-- CONTACT -->
+<section id="page-contact" class="page fade-in">
+  <div class="grid lg:grid-cols-2 gap-8">
+    <div>
+      <h1 class="text-3xl font-extrabold mb-2">Aloqa</h1>
+      <p style="color:var(--text2)" class="mb-6">Savollaringiz bormi?</p>
+      <form class="card p-6 space-y-3" onsubmit="event.preventDefault();submitContact(event)">
+        <input class="input" name="cname" placeholder="Ismingiz" required>
+        <input class="input" type="email" name="cemail" placeholder="Email" required>
+        <input class="input" name="csubject" placeholder="Mavzu" required>
+        <textarea class="input" name="ctext" rows="4" placeholder="Xabar..." required></textarea>
+        <button class="btn-primary w-full justify-center">Yuborish</button>
+      </form>
+    </div>
+    <div class="space-y-3">
+      <div class="card p-5 flex gap-3"><i data-lucide="map-pin" style="color:var(--primary)"></i><div><div class="font-bold">Manzil</div><div class="text-sm" style="color:var(--text2)">Toshkent, Amir Temur 12</div></div></div>
+      <div class="card p-5 flex gap-3"><i data-lucide="phone" style="color:var(--primary)"></i><div><div class="font-bold">Telefon</div><div class="text-sm" style="color:var(--text2)">+998 71 123 45 67</div></div></div>
+      <div class="card p-5 flex gap-3"><i data-lucide="mail" style="color:var(--primary)"></i><div><div class="font-bold">Email</div><div class="text-sm" style="color:var(--text2)">hello@petcare.uz</div></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ABOUT -->
+<section id="page-about" class="page fade-in">
+  <div class="max-w-4xl mx-auto">
+    <div class="text-center mb-8">
+      <span class="chip chip-green mb-3"><i data-lucide="heart" class="w-3.5 h-3.5"></i> Biz haqimizda</span>
+      <h1 class="text-4xl font-extrabold mt-3">PETCARE haqida</h1>
+      <p class="mt-3 text-lg" style="color:var(--text2)">Har bir uy hayvoni eng yaxshi parvarishga loyiq.</p>
+    </div>
+    <div class="card p-8 mb-6">
+      <h2 class="text-2xl font-extrabold mb-3">Missiyamiz</h2>
+      <p style="color:var(--text2)" class="leading-relaxed">PETCARE — uy hayvonlari egalari uchun yaratilgan zamonaviy platforma. Veterinar topish, kasalliklar haqida ma'lumot, to'g'ri oziqlantirish va AI yordamchidan tezkor maslahat — barchasi bitta joyda.</p>
+    </div>
+    <div class="grid md:grid-cols-3 gap-4 mb-6">
+      <div class="card p-6 text-center"><div class="w-14 h-14 rounded-2xl flex items-center justify-center mx-auto mb-3" style="background:var(--secondary)"><i data-lucide="target" style="color:var(--primary)"></i></div><div class="font-bold mb-1">Maqsad</div><div class="text-sm" style="color:var(--text2)">Sifatli parvarish hamma uchun</div></div>
+      <div class="card p-6 text-center"><div class="w-14 h-14 rounded-2xl flex items-center justify-center mx-auto mb-3" style="background:var(--secondary)"><i data-lucide="users" style="color:var(--primary)"></i></div><div class="font-bold mb-1">Jamoa</div><div class="text-sm" style="color:var(--text2)">180+ malakali mutaxassis</div></div>
+      <div class="card p-6 text-center"><div class="w-14 h-14 rounded-2xl flex items-center justify-center mx-auto mb-3" style="background:var(--secondary)"><i data-lucide="award" style="color:var(--primary)"></i></div><div class="font-bold mb-1">Ishonch</div><div class="text-sm" style="color:var(--text2)">2,400+ mamnun egasi</div></div>
+    </div>
+    <div class="card p-8 text-center" style="background:var(--secondary)">
+      <h2 class="text-xl font-extrabold mb-2">Savollaringiz bormi?</h2>
+      <p class="text-sm mb-4" style="color:var(--text2)">Biz bilan bog'laning.</p>
+      <div class="flex flex-wrap gap-3 justify-center">
+        <button class="btn-primary" onclick="navigate('contact')"><i data-lucide="mail" class="w-4 h-4"></i> Aloqa</button>
+        <button class="btn-outline" onclick="navigate('vets')"><i data-lucide="stethoscope" class="w-4 h-4"></i> Veterinarlar</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<!-- FOOTER -->
+<footer class="mt-16 bg-white border-t" style="border-color:var(--border)">
+  <div class="max-w-7xl mx-auto px-4 py-10 grid md:grid-cols-4 gap-6">
+    <div>
+      <div class="flex items-center gap-2 mb-3 cursor-pointer" onclick="navigate('home')">
+        <div class="w-8 h-8 rounded-lg flex items-center justify-center" style="background:var(--primary)"><i data-lucide="paw-print" class="w-4 h-4 text-white"></i></div>
+        <div class="font-extrabold">PETCARE</div>
+      </div>
+      <p class="text-sm" style="color:var(--text2)">Parvarish va davolash platformasi.</p>
+    </div>
+    <div>
+      <div class="font-bold mb-3 text-sm">Bo'limlar</div>
+      <div class="space-y-2 text-sm" style="color:var(--text2)">
+        <a class="footer-link" onclick="navigate('vets')">Veterinarlar</a>
+        <a class="footer-link" onclick="navigate('treatment')">Davolash</a>
+        <a class="footer-link" onclick="navigate('nutrition')">To'g'ri ozuqa</a>
+        <a class="footer-link" onclick="navigate('care')">Parvarish</a>
+      </div>
+    </div>
+    <div>
+      <div class="font-bold mb-3 text-sm">Kompaniya</div>
+      <div class="space-y-2 text-sm" style="color:var(--text2)">
+        <a class="footer-link" onclick="navigate('about')">Biz haqimizda</a>
+        <a class="footer-link" onclick="navigate('contact')">Aloqa</a>
+        <a class="footer-link" onclick="openModal('privacy')">Maxfiylik</a>
+      </div>
+    </div>
+    <div>
+      <div class="font-bold mb-3 text-sm">Ijtimoiy tarmoqlar</div>
+      <div class="flex gap-2">
+        <a href="https://instagram.com" target="_blank" rel="noopener" class="btn-outline !p-2"><i data-lucide="instagram" class="w-4 h-4"></i></a>
+        <a href="https://facebook.com" target="_blank" rel="noopener" class="btn-outline !p-2"><i data-lucide="facebook" class="w-4 h-4"></i></a>
+        <a href="https://twitter.com" target="_blank" rel="noopener" class="btn-outline !p-2"><i data-lucide="twitter" class="w-4 h-4"></i></a>
+        <a href="https://t.me/petcare" target="_blank" rel="noopener" class="btn-outline !p-2"><i data-lucide="send" class="w-4 h-4"></i></a>
+      </div>
+    </div>
+  </div>
+  <div class="text-center text-xs py-4 border-t" style="border-color:var(--border);color:var(--text2)">© 2025 PETCARE. Barcha huquqlar himoyalangan.</div>
+</footer>
+
+</div><!-- /mainSite -->
+
+<!-- ============ ALOHIDA ADMIN SCREEN ============ -->
+<div id="adminScreen">
+
+  <!-- Admin login -->
+  <div id="adminLoginView" class="min-h-screen flex items-center justify-center px-4" style="background:linear-gradient(135deg,#E8F7F0 0%,#F8FAF9 100%)">
+    <div class="card p-8 w-full max-w-md">
+      <div class="flex items-center gap-3 mb-6">
+        <div class="w-12 h-12 rounded-xl flex items-center justify-center" style="background:var(--primary)">
+          <i data-lucide="shield" class="w-6 h-6 text-white"></i>
+        </div>
+        <div>
+          <h1 class="text-xl font-extrabold">PETCARE Admin</h1>
+          <div class="text-xs" style="color:var(--text2)">Boshqaruv paneli</div>
+        </div>
+      </div>
+      <form onsubmit="event.preventDefault();adminDoLogin(event)">
+        <label class="text-sm font-semibold">Email</label>
+        <input class="input mb-3" type="email" name="email" placeholder="admin@petcare.uz" required value="admin@petcare.uz">
+        <label class="text-sm font-semibold">Parol</label>
+        <input class="input mb-4" type="password" name="password" placeholder="••••••" required value="admin123">
+        <button class="btn-primary w-full justify-center mb-2"><i data-lucide="log-in" class="w-4 h-4"></i> Kirish</button>
+        <button type="button" class="btn-outline w-full justify-center" onclick="closeAdmin()"><i data-lucide="arrow-left" class="w-4 h-4"></i> Saytga qaytish</button>
+      </form>
+      <div class="mt-4 p-3 rounded-lg text-xs text-center" style="background:var(--secondary);color:var(--primary-dark)">
+        <b>Demo:</b> admin@petcare.uz / admin123
+      </div>
+    </div>
+  </div>
+
+  <!-- Admin dashboard (to'liq ekran) -->
+  <div id="adminDashView" class="min-h-screen" style="display:none">
+    <!-- Admin topbar -->
+    <div class="bg-white border-b sticky top-0 z-40" style="border-color:var(--border)">
+      <div class="max-w-[1600px] mx-auto px-4 h-16 flex items-center justify-between gap-4">
+        <div class="flex items-center gap-2">
+          <div class="w-9 h-9 rounded-xl flex items-center justify-center" style="background:var(--primary)">
+            <i data-lucide="shield" class="w-5 h-5 text-white"></i>
+          </div>
+          <div>
+            <div class="font-extrabold">PETCARE ADMIN</div>
+            <div class="text-[10px]" style="color:var(--text2)">Boshqaruv paneli</div>
+          </div>
+        </div>
+        <div class="flex items-center gap-2">
+          <div class="hidden md:block text-right mr-2">
+            <div class="text-sm font-bold">Administrator</div>
+            <div class="text-xs" style="color:var(--text2)">admin@petcare.uz</div>
+          </div>
+          <button class="btn-outline !py-2 !px-3" onclick="closeAdmin()" title="Saytga qaytish">
+            <i data-lucide="home" class="w-4 h-4"></i>
+            <span class="hidden md:inline">Sayt</span>
+          </button>
+          <button class="btn-outline !py-2 !px-3" onclick="adminLogout()" title="Chiqish">
+            <i data-lucide="log-out" class="w-4 h-4"></i>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div class="max-w-[1600px] mx-auto px-4 py-6">
+      <div class="flex gap-6">
+        <!-- Sidebar -->
+        <aside class="w-64 shrink-0 hidden lg:block">
+          <div class="card p-3 space-y-1 sticky top-24">
+            <div class="px-3 py-2 text-xs font-bold" style="color:var(--text2)">MENYU</div>
+            <div class="sidebar-link active" data-atab="overview" onclick="adminSetTab('overview')"><i data-lucide="layout-dashboard" class="w-4 h-4"></i> Umumiy</div>
+            <div class="sidebar-link" data-atab="users" onclick="adminSetTab('users')"><i data-lucide="users" class="w-4 h-4"></i> Foydalanuvchilar</div>
+            <div class="sidebar-link" data-atab="vets" onclick="adminSetTab('vets')"><i data-lucide="stethoscope" class="w-4 h-4"></i> Veterinarlar</div>
+            <div class="sidebar-link" data-atab="bookings" onclick="adminSetTab('bookings')"><i data-lucide="calendar" class="w-4 h-4"></i> Bronlar</div>
+            <div class="sidebar-link" data-atab="adoptions" onclick="adminSetTab('adoptions')"><i data-lucide="heart" class="w-4 h-4"></i> Adoption</div>
+            <div class="sidebar-link" data-atab="lost" onclick="adminSetTab('lost')"><i data-lucide="search" class="w-4 h-4"></i> Lost & Found</div>
+            <div class="sidebar-link" data-atab="messages" onclick="adminSetTab('messages')"><i data-lucide="mail" class="w-4 h-4"></i> Xabarlar</div>
+            <div class="sidebar-link" data-atab="settings" onclick="adminSetTab('settings')"><i data-lucide="settings" class="w-4 h-4"></i> Sozlamalar</div>
+          </div>
+        </aside>
+
+        <!-- Content -->
+        <div class="flex-1 min-w-0">
+          <div class="lg:hidden mb-4 overflow-x-auto">
+            <div class="flex gap-2 pb-2" id="adminMobTabs"></div>
+          </div>
+          <div id="adminContent"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="modalRoot"></div>
+<div id="toastRoot"></div>
+
+<script>
+/* ================= DATA ================= */
+const DB = { users: [], currentUser: null, pets: [], appointments: [], favorites: [], notifications: [] };
+
+const VETS = [
+  {id:'v1',name:'Dr. Alisher Karimov',spec:'Terapevt',city:'Toshkent',price:80000,rating:4.9,exp:'12 yil',edu:'Toshkent Davlat Agrar Universiteti',clinic:'PetCare Clinic',address:'Amir Temur 12',phone:'+998 71 200 11 22',email:'alisher@petcare.uz',photo:'https://images.unsplash.com/photo-1622253692010-333f2da6031d?w=400&q=80',verified:true,hours:'09:00 - 18:00',services:['Umumiy ko\'rik','Emlash','Diagnostika']},
+  {id:'v2',name:'Dr. Malika Yusupova',spec:'Xirurg',city:'Toshkent',price:120000,rating:4.8,exp:'9 yil',edu:'Samarqand Veterinariya Instituti',clinic:'VetMed Center',address:'Shota Rustaveli 5',phone:'+998 71 200 33 44',email:'malika@vetmed.uz',photo:'https://images.unsplash.com/photo-1594824476967-48c8b964273f?w=400&q=80',verified:true,hours:'10:00 - 19:00',services:['Operatsiya','Jarrohlik','Konsultatsiya']},
+  {id:'v3',name:'Dr. Bekzod Toshev',spec:'Stomatolog',city:'Samarqand',price:90000,rating:4.7,exp:'7 yil',edu:'Toshkent Davlat Agrar Universiteti',clinic:'Animal Dental',address:'Registon 3',phone:'+998 66 233 55 66',email:'bekzod@dental.uz',photo:'https://images.unsplash.com/photo-1612349317150-e413f6a5b16d?w=400&q=80',verified:true,hours:'09:00 - 17:00',services:['Tish tozalash','Tish davolash']},
+  {id:'v4',name:'Dr. Nilufar Rashidova',spec:'Dermatolog',city:'Buxoro',price:75000,rating:4.9,exp:'6 yil',edu:'Buxoro Tibbiyot Instituti',clinic:'SkinVet',address:'Bahouddin Naqshband 8',phone:'+998 65 220 77 88',email:'nilufar@skinv.uz',photo:'https://images.unsplash.com/photo-1559839734-2b71ea197ec2?w=400&q=80',verified:true,hours:'08:00 - 16:00',services:['Teri kasalliklari','Allergiya']},
+  {id:'v5',name:'Dr. Sardor Umarov',spec:'Kardiolog',city:'Toshkent',price:150000,rating:4.8,exp:'15 yil',edu:'Toshkent Tibbiyot Akademiyasi',clinic:'HeartVet',address:'Chilonzor 22',phone:'+998 71 200 99 00',email:'sardor@heartvet.uz',photo:'https://images.unsplash.com/photo-1537368910025-700350fe46c7?w=400&q=80',verified:true,hours:'09:00 - 18:00',services:['Yurak tekshiruvi','EKG']},
+  {id:'v6',name:'Dr. Zilola Mirzayeva',spec:'Oftalmolog',city:'Namangan',price:85000,rating:4.6,exp:'5 yil',edu:'Namangan Tibbiyot Instituti',clinic:'EyeVet',address:'Navoiy 15',phone:'+998 69 227 11 22',email:'zilola@eyevet.uz',photo:'https://images.unsplash.com/photo-1651008376811-b90baee60c1f?w=400&q=80',verified:false,hours:'10:00 - 18:00',services:['Ko\'z tekshiruvi']}
+];
+
+const TREATMENTS = [
+  {id:'t1',species:'It',name:'Parvovirus',symptoms:'Qonli diareya, qusish, isitma, letargiya',treatment:'Zudlik bilan veterinar! Suv yo\'qotishini oldini olish, IV suyuqlik, antibiotiklar',img:'https://images.unsplash.com/photo-1583337130417-3346a1be7dee?w=400&q=80',urgent:true},
+  {id:'t2',species:'It',name:'Distemper',symptoms:'Isitma, yo\'tal, burun oqishi, asab tizimi belgilari',treatment:'Veterinar nazorati, simptomatik davolash',img:'https://images.unsplash.com/photo-1543466835-00a7907e9de1?w=400&q=80',urgent:true},
+  {id:'t3',species:'Mushuk',name:'Feline Leukemia (FeLV)',symptoms:'Ishtaha yo\'qolishi, vazn yo\'qotish',treatment:'Maxsus parvarish, immunitetni qo\'llab-quvvatlash',img:'https://images.unsplash.com/photo-1574158622682-e40e69881006?w=400&q=80',urgent:true},
+  {id:'t4',species:'Mushuk',name:'Siydik yo\'li infeksiyasi',symptoms:'Tez-tez hojatxonaga borish, qiyinchilik',treatment:'Veterinarga zudlik bilan! Suv ko\'paytirish',img:'https://images.unsplash.com/photo-1514888286974-6c03e2ca1dba?w=400&q=80',urgent:true},
+  {id:'t5',species:'It',name:'Parazitlar (bloklar)',symptoms:'Qichishish, vazn yo\'qotish, diareya',treatment:'Antiparazit dorilar, gigiyena',img:'https://images.unsplash.com/photo-1587300003388-59208cc962cb?w=400&q=80',urgent:false},
+  {id:'t6',species:'Mushuk',name:'Teri zamburug\'i',symptoms:'Teri qizarishi, qichishish',treatment:'Antifungal dorilar, gigiyena',img:'https://images.unsplash.com/photo-1596854407944-bf87f6fdd49e?w=400&q=80',urgent:false}
+];
+
+const NUTRITION = [
+  {id:'n1',species:'It',title:'Itlar uchun to\'g\'ri ozuqa',items:['Go\'sht, baliq (pishirilgan)','Guruch, grechka','Sabzavotlar','Tuxum (pishirilgan)','Yog\' (oz)'],avoid:['Shokolad','Piyoz, sarimsoq','Uzum, mayiz','Avokado','Makadamiya'],img:'https://images.unsplash.com/photo-1589924691995-400dc9ecc119?w=400&q=80'},
+  {id:'n2',species:'Mushuk',title:'Mushuklar uchun to\'g\'ri ozuqa',items:['Tovuq, baliq','Taurin (majburiy)','Yumshoq ovqat','Quruq ozuqa (premium)','Ko\'p suv'],avoid:['Piyoz, sarimsoq','Uzum','Sut','Shokolad','Xom baliq'],img:'https://images.unsplash.com/photo-1601758174114-e711c0cbaa69?w=400&q=80'},
+  {id:'n3',species:'Quyon',title:'Quyonlar uchun to\'g\'ri ozuqa',items:['Pichan (hay)','Yangi sabzavotlar','Oz meva','Pellet ozuqa','Toza suv'],avoid:['Shirinliklar','Non','Kartoshka','Avokado','Shokolad'],img:'https://images.unsplash.com/photo-1585110396000-c9ffd4e4b308?w=400&q=80'},
+  {id:'n4',species:'Parrot',title:'To\'tilar uchun to\'g\'ri ozuqa',items:['Don aralashmasi','Meva-sabzavot','Yashil barglar','Yong\'oq','Toza suv'],avoid:['Avokado','Shokolad','Kofein','Spirtli ichimliklar','Tuzli'],img:'https://images.unsplash.com/photo-1552728089-57bdde30beb3?w=400&q=80'}
+];
+
+const CARE = [
+  {id:'c1',title:'Muntazam veterinar ko\'rigi',desc:'Yiliga 2 marta. Emlash va parazit profilaktikasi.',icon:'stethoscope'},
+  {id:'c2',title:'To\'g\'ri ovqatlantirish',desc:'Yoshi, vazni va sog\'lig\'iga mos ozuqa.',icon:'utensils'},
+  {id:'c3',title:'Ko\'p suv',desc:'Har doim toza va yangi suv.',icon:'droplets'},
+  {id:'c4',title:'Faol hayot',desc:'Kuniga 30 daqiqa sayr yoki o\'yin.',icon:'activity'},
+  {id:'c5',title:'Gigiyena',desc:'Yuvish, tirnoq kesish, tish tozalash.',icon:'sparkles'},
+  {id:'c6',title:'Ruhiy salomatlik',desc:'O\'yinchoqlar, e\'tibor va muloqot.',icon:'heart'},
+  {id:'c7',title:'Xavfsiz muhit',desc:'Zaharli o\'simliklar, ochiq simlardan saqlang.',icon:'shield'},
+  {id:'c8',title:'Identifikatsiya',desc:'Yoqa, chip yoki GPS.',icon:'tag'},
+  {id:'c9',title:'Emlash jadvali',desc:'Veterinaringiz bilan jadval tuzing.',icon:'calendar'}
+];
+
+const ADOPTION = [
+  {id:'a1',name:'Bella',species:'It',breed:'Labrador',age:'2 yosh',gender:'Urg\'ochi',city:'Toshkent',status:'Mavjud',desc:'O\'ynoq, do\'stona',img:'https://images.unsplash.com/photo-1552053831-71594a27632d?w=400&q=80'},
+  {id:'a2',name:'Milo',species:'Mushuk',breed:'British Shorthair',age:'1 yosh',gender:'Erkak',city:'Toshkent',status:'Mavjud',desc:'Xotirjam',img:'https://images.unsplash.com/photo-1574158622682-e40e69881006?w=400&q=80'},
+  {id:'a3',name:'Charlie',species:'It',breed:'Beagle',age:'3 yosh',gender:'Erkak',city:'Samarqand',status:'Mavjud',desc:'Faol',img:'https://images.unsplash.com/photo-1505628346881-b72b27e84530?w=400&q=80'},
+  {id:'a4',name:'Luna',species:'Mushuk',breed:'Persian',age:'4 yosh',gender:'Urg\'ochi',city:'Buxoro',status:'Band',desc:'Yumshoq',img:'https://images.unsplash.com/photo-1514888286974-6c03e2ca1dba?w=400&q=80'}
+];
+
+const LOST = [
+  {id:'l1',type:'Yo\'qolgan',name:'Max',species:'It',city:'Toshkent',date:'2025-01-15',desc:'Qora labrador, qizil yoqa',contact:'+998 90 123 45 67',img:'https://images.unsplash.com/photo-1477884213360-7e9d7dcc1e48?w=400&q=80'},
+  {id:'l2',type:'Topilgan',name:'Noma\'lum',species:'Mushuk',city:'Samarqand',date:'2025-01-18',desc:'Oq mushuk',contact:'+998 91 234 56 78',img:'https://images.unsplash.com/photo-1495360010541-f48722b34f7d?w=400&q=80'}
+];
+
+/* ================= UTILS ================= */
+function $(s){return document.querySelector(s)}
+function $$(s){return document.querySelectorAll(s)}
+function money(n){return new Intl.NumberFormat('uz-UZ').format(n)+' so\'m'}
+function toast(msg){const t=document.createElement('div');t.className='toast';t.textContent=msg;document.getElementById('toastRoot').appendChild(t);setTimeout(()=>t.remove(),2500)}
+function stars(r){return '★'.repeat(Math.round(r))+'☆'.repeat(5-Math.round(r))}
+function toggleMobile(){document.getElementById('mobileMenu').classList.toggle('hidden')}
+
+/* ================= ADMIN STATE ================= */
+const ADMIN_CRED = { email:'admin@petcare.uz', password:'admin123' };
+let adminLoggedIn = false;
+let adminCurrentTab = 'overview';
+
+function adminGetData() {
+  const raw = localStorage.getItem('petcare_admin_data');
+  if (raw) return JSON.parse(raw);
+  return {
+    messages: [
+      { id:'m1', name:'Ali Valiyev', email:'ali@example.com', subject:'Bron haqida', text:'Assalomu alaykum, bronni qanday bekor qilaman?', status:'new', date:new Date().toISOString() },
+      { id:'m2', name:'Zarina Karimova', email:'zarina@example.com', subject:'Rahmat', text:'Xizmat juda yaxshi, rahmat!', status:'read', date:new Date().toISOString() }
+    ],
+    settings: { platformName:'PETCARE', email:'hello@petcare.uz', phone:'+998 71 123 45 67', address:'Toshkent, Amir Temur 12' }
+  };
+}
+function adminSaveData(data){ localStorage.setItem('petcare_admin_data', JSON.stringify(data)); }
+
+/* ================= ADMIN OPEN/CLOSE ================= */
+function openAdmin() {
+  document.body.classList.add('admin-mode');
+  if (adminLoggedIn) {
+    showAdminDash();
+  } else {
+    document.getElementById('adminLoginView').style.display = 'flex';
+    document.getElementById('adminDashView').style.display = 'none';
+  }
+  window.scrollTo({top:0});
+  lucide.createIcons();
+  // URL /admin
+  if (location.hash !== '#admin' && !location.pathname.endsWith('/admin')) {
+    try { history.replaceState(null, '', '#admin'); } catch(e) {}
+  }
+}
+function closeAdmin() {
+  document.body.classList.remove('admin-mode');
+  document.getElementById('adminLoginView').style.display = 'none';
+  document.getElementById('adminDashView').style.display = 'none';
+  if (location.hash === '#admin') {
+    try { history.replaceState(null, '', location.pathname + location.search); } catch(e) { location.hash = ''; }
+  }
+  lucide.createIcons();
+}
+function adminDoLogin(e) {
+  const f = e.target;
+  if (f.email.value.trim() === ADMIN_CRED.email && f.password.value === ADMIN_CRED.password) {
+    adminLoggedIn = true;
+    sessionStorage.setItem('petcare_admin','1');
+    toast('Admin panelga xush kelibsiz!');
+    showAdminDash();
+  } else {
+    toast('Email yoki parol xato');
+  }
+}
+function showAdminDash() {
+  document.getElementById('adminLoginView').style.display = 'none';
+  document.getElementById('adminDashView').style.display = 'block';
+  adminSetTab(adminCurrentTab);
+  lucide.createIcons();
+}
+function adminLogout() {
+  adminLoggedIn = false;
+  sessionStorage.removeItem('petcare_admin');
+  toast('Chiqdingiz');
+  document.getElementById('adminLoginView').style.display = 'flex';
+  document.getElementById('adminDashView').style.display = 'none';
+  lucide.createIcons();
+}
+
+/* ================= ADMIN TABS ================= */
+function adminSetTab(tab) {
+  adminCurrentTab = tab;
+  document.querySelectorAll('[data-atab]').forEach(l => l.classList.remove('active'));
+  const active = document.querySelector(`[data-atab="${tab}"]`);
+  if (active) active.classList.add('active');
+  renderAdminMobTabs();
+  adminRenderTab(tab);
+}
+function renderAdminMobTabs() {
+  const tabs = [
+    {id:'overview',label:'Umumiy'},{id:'users',label:'Foydalanuvchilar'},{id:'vets',label:'Veterinarlar'},
+    {id:'bookings',label:'Bronlar'},{id:'adoptions',label:'Adoption'},{id:'lost',label:'Lost'},
+    {id:'messages',label:'Xabarlar'},{id:'settings',label:'Sozlamalar'}
+  ];
+  const box = document.getElementById('adminMobTabs');
+  if (!box) return;
+  box.innerHTML = tabs.map(t => `<button class="admin-mob-tab ${adminCurrentTab===t.id?'active':''}" onclick="adminSetTab('${t.id}')">${t.label}</button>`).join('');
+}
+
+function adminRenderTab(tab) {
+  const c = document.getElementById('adminContent');
+  if (!c) return;
+
+  if (tab === 'overview') {
+    const users = DB.users || [];
+    const adm = adminGetData();
+    const newMsgs = adm.messages.filter(m=>m.status==='new').length;
+    c.innerHTML = `
+      <h1 class="text-2xl font-extrabold mb-1">Boshqaruv paneli</h1>
+      <p class="text-sm mb-6" style="color:var(--text2)">Platforma statistikasi</p>
+      <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+        <div class="admin-stat-card"><div class="flex justify-between items-start"><div><div class="text-xs" style="color:var(--text2)">Foydalanuvchilar</div><div class="text-3xl font-extrabold mt-2">${users.length}</div></div><div class="w-10 h-10 rounded-xl flex items-center justify-center" style="background:var(--secondary)"><i data-lucide="users" style="color:var(--primary)"></i></div></div></div>
+        <div class="admin-stat-card"><div class="flex justify-between items-start"><div><div class="text-xs" style="color:var(--text2)">Veterinarlar</div><div class="text-3xl font-extrabold mt-2">${VETS.length}</div></div><div class="w-10 h-10 rounded-xl flex items-center justify-center" style="background:var(--secondary)"><i data-lucide="stethoscope" style="color:var(--primary)"></i></div></div></div>
+        <div class="admin-stat-card"><div class="flex justify-between items-start"><div><div class="text-xs" style="color:var(--text2)">Bronlar</div><div class="text-3xl font-extrabold mt-2">${(DB.appointments||[]).length}</div></div><div class="w-10 h-10 rounded-xl flex items-center justify-center" style="background:var(--secondary)"><i data-lucide="calendar" style="color:var(--primary)"></i></div></div></div>
+        <div class="admin-stat-card"><div class="flex justify-between items-start"><div><div class="text-xs" style="color:var(--text2)">Yangi xabarlar</div><div class="text-3xl font-extrabold mt-2">${newMsgs}</div></div><div class="w-10 h-10 rounded-xl flex items-center justify-center" style="background:#FEF6E4"><i data-lucide="mail" style="color:#8a6a1f"></i></div></div></div>
+      </div>
+      <div class="grid sm:grid-cols-3 gap-4 mb-6">
+        <div class="admin-stat-card"><div class="flex justify-between items-start"><div><div class="text-xs" style="color:var(--text2)">Adoption</div><div class="text-2xl font-extrabold mt-1">${ADOPTION.length}</div></div><i data-lucide="heart" style="color:var(--primary)"></i></div></div>
+        <div class="admin-stat-card"><div class="flex justify-between items-start"><div><div class="text-xs" style="color:var(--text2)">Lost & Found</div><div class="text-2xl font-extrabold mt-1">${LOST.length}</div></div><i data-lucide="search" style="color:var(--primary)"></i></div></div>
+        <div class="admin-stat-card"><div class="flex justify-between items-start"><div><div class="text-xs" style="color:var(--text2)">Uy hayvonlari</div><div class="text-2xl font-extrabold mt-1">${(DB.pets||[]).length}</div></div><i data-lucide="paw-print" style="color:var(--primary)"></i></div></div>
+      </div>
+      <div class="grid lg:grid-cols-2 gap-4">
+        <div class="card p-5">
+          <h2 class="font-extrabold mb-3">So'nggi foydalanuvchilar</h2>
+          ${users.length ? users.slice(-5).reverse().map(u=>`<div class="flex justify-between items-center py-2 border-b" style="border-color:var(--border)"><div><div class="font-bold text-sm">${u.name}</div><div class="text-xs" style="color:var(--text2)">${u.email}</div></div><span class="chip chip-green">${u.role||'USER'}</span></div>`).join('') : '<div class="text-center py-4 text-sm" style="color:var(--text2)">Foydalanuvchilar yo\'q</div>'}
+        </div>
+        <div class="card p-5">
+          <h2 class="font-extrabold mb-3">So'nggi xabarlar</h2>
+          ${adm.messages.length ? adm.messages.slice(0,5).map(m=>`<div class="py-2 border-b" style="border-color:var(--border)"><div class="font-bold text-sm">${m.name} <span class="chip ${m.status==='new'?'chip-yellow':'chip-green'} !text-[10px]">${m.status==='new'?'Yangi':'O\'qilgan'}</span></div><div class="text-xs" style="color:var(--text2)">${m.subject}</div></div>`).join('') : '<div class="text-center py-4 text-sm" style="color:var(--text2)">Xabarlar yo\'q</div>'}
+        </div>
+      </div>
+    `;
+  }
+  else if (tab === 'users') {
+    const users = DB.users || [];
+    c.innerHTML = `
+      <div class="flex justify-between items-center mb-4"><h1 class="text-2xl font-extrabold">Foydalanuvchilar</h1><div class="text-sm" style="color:var(--text2)">Jami: ${users.length}</div></div>
+      <div class="card overflow-x-auto">
+        <table class="admin-table">
+          <thead><tr><th>Ism</th><th>Email</th><th>Rol</th><th>Amal</th></tr></thead>
+          <tbody>
+            ${users.length ? users.map(u=>`<tr><td class="font-medium">${u.name}</td><td style="color:var(--text2)">${u.email}</td><td><span class="chip chip-green">${u.role||'USER'}</span></td><td><button class="text-red-500 text-xs font-semibold" onclick="adminDeleteUser('${u.id}')">O'chirish</button></td></tr>`).join('') : '<tr><td colspan="4" class="p-6 text-center" style="color:var(--text2)">Foydalanuvchilar yo\'q</td></tr>'}
+          </tbody>
+        </table>
+      </div>
+    `;
+  }
+  else if (tab === 'vets') {
+    c.innerHTML = `
+      <h1 class="text-2xl font-extrabold mb-4">Veterinarlar</h1>
+      <div class="grid sm:grid-cols-2 xl:grid-cols-3 gap-4">
+        ${VETS.map(v=>`<div class="card p-4">
+          <img src="${v.photo}" class="w-full h-32 object-cover rounded-xl mb-2">
+          <div class="font-bold text-sm">${v.name}</div>
+          <div class="text-xs" style="color:var(--text2)">${v.spec} • ${v.city}</div>
+          <div class="mt-2 text-xs">${v.phone}</div>
+          <div class="flex justify-between items-center mt-2">
+            <span class="chip ${v.verified?'chip-green':'chip-yellow'}">${v.verified?'Tasdiqlangan':'Tasdiqlanmagan'}</span>
+            <button class="text-xs font-semibold" style="color:var(--primary)" onclick="adminToggleVet('${v.id}')">${v.verified?'Bekor':'Tasdiq'}</button>
+          </div>
+        </div>`).join('')}
+      </div>
+    `;
+  }
+  else if (tab === 'bookings') {
+    const appts = DB.appointments || [];
+    c.innerHTML = `
+      <div class="flex justify-between items-center mb-4"><h1 class="text-2xl font-extrabold">Bronlar</h1><div class="text-sm" style="color:var(--text2)">Jami: ${appts.length}</div></div>
+      <div class="space-y-2">
+        ${appts.length ? appts.map(a=>`<div class="card p-4 flex flex-wrap justify-between items-center gap-2">
+          <div><div class="font-bold text-sm">${a.name}</div><div class="text-xs" style="color:var(--text2)">${a.type} • ${a.date} ${a.time} • ${(+a.price).toLocaleString('uz-UZ')} so'm</div></div>
+          <div class="flex items-center gap-2">
+            <span class="chip ${a.status==='PENDING'?'chip-yellow':'chip-green'}">${a.status}</span>
+            ${a.status==='PENDING'?`<button class="btn-primary !py-1 !px-2 text-xs" onclick="adminApproveBooking('${a.id}')">Tasdiq</button>`:''}
+            <button class="text-red-500 text-xs" onclick="adminDeleteBooking('${a.id}')">O'chirish</button>
+          </div>
+        </div>`).join('') : '<div class="card p-6 text-center" style="color:var(--text2)">Bronlar yo\'q</div>'}
+      </div>
+    `;
+  }
+  else if (tab === 'adoptions') {
+    c.innerHTML = `
+      <h1 class="text-2xl font-extrabold mb-4">Adoption e'lonlari</h1>
+      <div class="grid sm:grid-cols-2 xl:grid-cols-3 gap-4">
+        ${ADOPTION.map(a=>`<div class="card p-4">
+          <img src="${a.img}" class="w-full h-32 object-cover rounded-xl mb-2">
+          <div class="flex justify-between items-start"><div class="font-bold text-sm">${a.name}</div><span class="chip ${a.status==='Mavjud'?'chip-green':'chip-yellow'}">${a.status}</span></div>
+          <div class="text-xs" style="color:var(--text2)">${a.species} • ${a.breed}</div>
+          <div class="text-xs mt-1" style="color:var(--text2)">${a.city}</div>
+        </div>`).join('')}
+      </div>
+    `;
+  }
+  else if (tab === 'lost') {
+    c.innerHTML = `
+      <h1 class="text-2xl font-extrabold mb-4">Lost & Found</h1>
+      <div class="space-y-2">
+        ${LOST.map(l=>`<div class="card p-4 flex justify-between items-center">
+          <div><div class="font-bold text-sm">${l.name}</div><div class="text-xs" style="color:var(--text2)">${l.type} • ${l.species} • ${l.city} • ${l.date}</div></div>
+          <div class="flex items-center gap-2">
+            <span class="chip ${l.type==='Yo\'qolgan'?'chip-red':'chip-blue'}">${l.type}</span>
+            <button class="text-red-500 text-xs" onclick="adminDeleteLost('${l.id}')">O'chirish</button>
+          </div>
+        </div>`).join('')}
+      </div>
+    `;
+  }
+  else if (tab === 'messages') {
+    const data = adminGetData();
+    c.innerHTML = `
+      <h1 class="text-2xl font-extrabold mb-4">Xabarlar</h1>
+      <div class="space-y-2">
+        ${data.messages.length ? data.messages.map(m=>`<div class="card p-4">
+          <div class="flex justify-between items-start mb-2">
+            <div><div class="font-bold text-sm">${m.name} <span class="font-normal text-xs" style="color:var(--text2)">&lt;${m.email}&gt;</span></div><div class="text-xs" style="color:var(--text2)">${m.subject} • ${new Date(m.date).toLocaleString()}</div></div>
+            <span class="chip ${m.status==='new'?'chip-yellow':'chip-green'}">${m.status==='new'?'Yangi':"O'qilgan"}</span>
+          </div>
+          <p class="text-sm" style="color:var(--text2)">${m.text}</p>
+          <div class="flex gap-2 mt-2">
+            ${m.status==='new'?`<button class="text-xs" style="color:var(--primary)" onclick="adminMarkMessage('${m.id}')">O'qilgan belgilash</button>`:''}
+            <button class="text-xs text-red-500" onclick="adminDeleteMessage('${m.id}')">O'chirish</button>
+          </div>
+        </div>`).join('') : '<div class="card p-6 text-center" style="color:var(--text2)">Xabarlar yo\'q</div>'}
+      </div>
+    `;
+  }
+  else if (tab === 'settings') {
+    const data = adminGetData();
+    const s = data.settings;
+    c.innerHTML = `
+      <h1 class="text-2xl font-extrabold mb-4">Sozlamalar</h1>
+      <div class="card p-6 max-w-xl">
+        <form onsubmit="event.preventDefault();adminSaveSettings(event)">
+          <label class="text-sm font-semibold">Platforma nomi</label>
+          <input class="input mb-3" name="platformName" value="${s.platformName}" required>
+          <label class="text-sm font-semibold">Email</label>
+          <input class="input mb-3" type="email" name="email" value="${s.email}" required>
+          <label class="text-sm font-semibold">Telefon</label>
+          <input class="input mb-3" name="phone" value="${s.phone}" required>
+          <label class="text-sm font-semibold">Manzil</label>
+          <input class="input mb-3" name="address" value="${s.address}" required>
+          <button class="btn-primary w-full justify-center">Saqlash</button>
+        </form>
+      </div>
+    `;
+  }
+  lucide.createIcons();
+}
+
+/* ================= ADMIN ACTIONS ================= */
+function adminDeleteUser(id){ if(!confirm('Foydalanuvchini o\'chirish?'))return; DB.users=DB.users.filter(u=>u.id!==id); localStorage.setItem('petcare_db',JSON.stringify(DB)); adminRenderTab('users'); toast('O\'chirildi'); }
+function adminToggleVet(id){ const v=VETS.find(x=>x.id===id); if(!v)return; v.verified=!v.verified; adminRenderTab('vets'); toast(v.verified?'Tasdiqlandi':'Bekor'); }
+function adminApproveBooking(id){ const a=DB.appointments.find(x=>x.id===id); if(!a)return; a.status='CONFIRMED'; localStorage.setItem('petcare_db',JSON.stringify(DB)); adminRenderTab('bookings'); toast('Bron tasdiqlandi'); }
+function adminDeleteBooking(id){ if(!confirm('Bronni o\'chirish?'))return; DB.appointments=DB.appointments.filter(a=>a.id!==id); localStorage.setItem('petcare_db',JSON.stringify(DB)); adminRenderTab('bookings'); toast('O\'chirildi'); }
+function adminDeleteLost(id){ if(!confirm('E\'lonni o\'chirish?'))return; const i=LOST.findIndex(l=>l.id===id); if(i>=0){LOST.splice(i,1);adminRenderTab('lost');toast('O\'chirildi');} }
+function adminMarkMessage(id){ const d=adminGetData(); const m=d.messages.find(x=>x.id===id); if(m){m.status='read';adminSaveData(d);adminRenderTab('messages');} }
+function adminDeleteMessage(id){ if(!confirm('Xabarni o\'chirish?'))return; const d=adminGetData(); d.messages=d.messages.filter(m=>m.id!==id); adminSaveData(d); adminRenderTab('messages'); toast('O\'chirildi'); }
+function adminSaveSettings(e){ const f=e.target; const d=adminGetData(); d.settings={platformName:f.platformName.value,email:f.email.value,phone:f.phone.value,address:f.address.value}; adminSaveData(d); toast('Saqlandi'); }
+
+/* ================= CONTACT FORM ================= */
+function submitContact(e){
+  const f = e.target;
+  const d = adminGetData();
+  d.messages.unshift({ id:'m'+Date.now(), name:f.cname.value, email:f.cemail.value, subject:f.csubject.value, text:f.ctext.value, status:'new', date:new Date().toISOString() });
+  adminSaveData(d);
+  f.reset();
+  toast('Xabaringiz yuborildi!');
+}
+
+/* ================= NAVIGATION ================= */
+function navigate(page,data){
+  $$('.page').forEach(p=>p.classList.remove('active'));
+  const el=document.getElementById('page-'+page);
+  if(el)el.classList.add('active');
+  window.scrollTo({top:0,behavior:'smooth'});
+  document.getElementById('mobileMenu').classList.add('hidden');
+  if(page==='vets')renderVets();
+  if(page==='treatment')renderTreatment();
+  if(page==='nutrition')renderNutrition();
+  if(page==='care')renderCare();
+  if(page==='vet-detail'&&data)renderVetDetail(data);
+  if(page==='adoption')renderAdoption();
+  if(page==='lost')renderLost();
+  lucide.createIcons();
+}
+
+/* ================= MODALS ================= */
+function openModal(type,data){
+  const root=$('#modalRoot');
+  let html='';
+  if(type==='booking'){
+    html=`<div class="modal-overlay" onclick="if(event.target===this)closeModal()"><div class="modal">
+      <h2 class="text-2xl font-extrabold mb-4">${data.title}</h2>
+      <form onsubmit="event.preventDefault();doBooking(event,'${data.type}','${data.id}','${data.name}','${data.price}')">
+        <label class="text-sm font-semibold">Sana</label>
+        <input class="input mb-3" type="date" name="date" required min="${new Date().toISOString().split('T')[0]}">
+        <label class="text-sm font-semibold">Vaqt</label>
+        <select class="input mb-3" name="time" required><option>09:00</option><option>10:00</option><option>11:00</option><option>14:00</option><option>15:00</option><option>16:00</option></select>
+        <label class="text-sm font-semibold">Uy hayvoningiz</label>
+        <input class="input mb-3" name="pet" placeholder="Masalan: Bella">
+        <textarea class="input mb-3" name="note" rows="2" placeholder="Izoh"></textarea>
+        <button class="btn-primary w-full justify-center">Bron qilish</button>
+      </form>
+    </div></div>`;
+  }else if(type==='adopt'){
+    html=`<div class="modal-overlay" onclick="if(event.target===this)closeModal()"><div class="modal">
+      <h2 class="text-2xl font-extrabold mb-4">${data.name}ni asrab olish</h2>
+      <form onsubmit="event.preventDefault();toast('So\'rovingiz yuborildi!');closeModal()">
+        <input class="input mb-3" placeholder="Ismingiz" required>
+        <input class="input mb-3" type="tel" placeholder="Telefon" required>
+        <textarea class="input mb-3" rows="3" placeholder="Nega asrab olmoqchisiz?" required></textarea>
+        <button class="btn-primary w-full justify-center">So'rov yuborish</button>
+      </form>
+    </div></div>`;
+  }else if(type==='lost'){
+    html=`<div class="modal-overlay" onclick="if(event.target===this)closeModal()"><div class="modal">
+      <h2 class="text-2xl font-extrabold mb-4">E'lon qo'shish</h2>
+      <form onsubmit="event.preventDefault();doLost(event)">
+        <select class="input mb-3" name="type" required><option>Yo'qolgan</option><option>Topilgan</option></select>
+        <input class="input mb-3" name="name" placeholder="Hayvon nomi" required>
+        <select class="input mb-3" name="species" required><option>It</option><option>Mushuk</option><option>Boshqa</option></select>
+        <input class="input mb-3" name="city" placeholder="Shahar" required>
+        <input class="input mb-3" type="date" name="date" required>
+        <textarea class="input mb-3" name="desc" rows="2" placeholder="Tavsif" required></textarea>
+        <input class="input mb-3" name="contact" placeholder="Telefon" required>
+        <button class="btn-primary w-full justify-center">Yuborish</button>
+      </form>
+    </div></div>`;
+  }else if(type==='vet-contact'){
+    html=`<div class="modal-overlay" onclick="if(event.target===this)closeModal()"><div class="modal">
+      <h2 class="text-2xl font-extrabold mb-4">${data.name} bilan bog'lanish</h2>
+      <div class="space-y-3">
+        <div class="card p-4 flex gap-3"><i data-lucide="phone" style="color:var(--primary)"></i><div><div class="text-xs" style="color:var(--text2)">Telefon</div><div class="font-bold">${data.phone}</div></div></div>
+        <div class="card p-4 flex gap-3"><i data-lucide="mail" style="color:var(--primary)"></i><div><div class="text-xs" style="color:var(--text2)">Email</div><div class="font-bold text-sm break-all">${data.email}</div></div></div>
+        <div class="card p-4 flex gap-3"><i data-lucide="map-pin" style="color:var(--primary)"></i><div><div class="text-xs" style="color:var(--text2)">Manzil</div><div class="font-bold text-sm">${data.address}, ${data.city}</div></div></div>
+        <div class="card p-4 flex gap-3"><i data-lucide="clock" style="color:var(--primary)"></i><div><div class="text-xs" style="color:var(--text2)">Ish vaqti</div><div class="font-bold">${data.hours}</div></div></div>
+      </div>
+      <div class="flex gap-2 mt-4">
+        <a href="tel:${data.phone.replace(/\s/g,'')}" class="btn-primary flex-1 justify-center"><i data-lucide="phone" class="w-4 h-4"></i> Qo'ng'iroq</a>
+        <a href="mailto:${data.email}" class="btn-secondary flex-1 justify-center"><i data-lucide="mail" class="w-4 h-4"></i> Email</a>
+      </div>
+    </div></div>`;
+  }else if(type==='privacy'){
+    html=`<div class="modal-overlay" onclick="if(event.target===this)closeModal()"><div class="modal">
+      <h2 class="text-2xl font-extrabold mb-4">Maxfiylik siyosati</h2>
+      <div class="space-y-4 text-sm" style="color:var(--text2)">
+        <div><div class="font-bold mb-1" style="color:var(--text)">1. Ma'lumotlar</div><p>Faqat xizmat uchun zarur ma'lumotlar.</p></div>
+        <div><div class="font-bold mb-1" style="color:var(--text)">2. Xavfsizlik</div><p>Ma'lumotlar shifrlangan holda saqlanadi.</p></div>
+        <div><div class="font-bold mb-1" style="color:var(--text)">3. Aloqa</div><p>privacy@petcare.uz</p></div>
+      </div>
+      <button class="btn-primary w-full justify-center mt-5" onclick="closeModal()">Tushundim</button>
+    </div></div>`;
+  }
+  root.innerHTML=html;
+  lucide.createIcons();
+}
+function closeModal(){$('#modalRoot').innerHTML=''}
+
+/* ================= BOOKING / LOST ================= */
+function doBooking(e,type,id,name,price){
+  const f=e.target;
+  DB.appointments.push({id:'b'+Date.now(),type,refId:id,name,price:+price,date:f.date.value,time:f.time.value,pet:f.pet.value,note:f.note.value,status:'PENDING'});
+  localStorage.setItem('petcare_db',JSON.stringify(DB));
+  closeModal();toast('Bron qabul qilindi!');
+}
+function doLost(e){
+  const f=e.target;
+  LOST.unshift({id:'l'+Date.now(),type:f.type.value,name:f.name.value,species:f.species.value,city:f.city.value,date:f.date.value,desc:f.desc.value,contact:f.contact.value,img:'https://images.unsplash.com/photo-1583337130417-3346a1be7dee?w=400&q=80'});
+  closeModal();renderLost();toast('E\'lon qo\'shildi');
+}
+
+/* ================= HOME ================= */
+function renderHome(){
+  $('#servicesGrid').innerHTML=[
+    {icon:'stethoscope',t:'Veterinarlar',p:'vets'},
+    {icon:'pill',t:'Davolash',p:'treatment'},
+    {icon:'utensils',t:'To\'g\'ri ozuqa',p:'nutrition'},
+    {icon:'sparkles',t:'Parvarish',p:'care'},
+    {icon:'bot',t:'AI Vet Chat',p:'vet-chat'},
+    {icon:'heart',t:'Adoption',p:'adoption'},
+    {icon:'search',t:'Lost & Found',p:'lost'},
+    {icon:'info',t:'Biz haqimizda',p:'about'}
+  ].map(s=>`<div class="card p-5 cursor-pointer hover:-translate-y-1 transition" onclick="navigate('${s.p}')">
+    <div class="w-12 h-12 rounded-xl flex items-center justify-center mb-3" style="background:var(--secondary)"><i data-lucide="${s.icon}" style="color:var(--primary)"></i></div>
+    <div class="font-bold">${s.t}</div>
+  </div>`).join('');
+  $('#vetsPreview').innerHTML=VETS.slice(0,4).map(v=>vetCard(v)).join('');
+  lucide.createIcons();
+}
+
+/* ================= VETS ================= */
+function vetCard(v){
+  return `<div class="card p-4 cursor-pointer hover:shadow-lg transition" onclick="navigate('vet-detail',${JSON.stringify(v).replace(/"/g,'&quot;')})">
+    <img src="${v.photo}" class="w-full h-48 object-cover rounded-xl mb-3">
+    <div class="flex items-start justify-between">
+      <div><div class="font-bold">${v.name}</div><div class="text-xs" style="color:var(--text2)">${v.spec} • ${v.city}</div></div>
+      ${v.verified?'<span class="chip chip-green !text-[10px]"><i data-lucide="check" class="w-3 h-3"></i> Verified</span>':''}
+    </div>
+    <div class="flex items-center justify-between mt-3">
+      <div class="text-sm"><span class="star">${stars(v.rating)}</span> <span style="color:var(--text2)">${v.rating}</span></div>
+      <div class="font-bold" style="color:var(--primary)">${money(v.price)}</div>
+    </div>
+  </div>`;
+}
+function renderVets(){
+  const search=($('#vetSearch')?.value||'').toLowerCase();
+  const spec=$('#vetSpec')?.value||'';
+  const city=$('#vetCity')?.value||'';
+  const sort=$('#vetSort')?.value||'rating';
+  if($('#vetSpec').options.length===1){
+    [...new Set(VETS.map(v=>v.spec))].forEach(s=>$('#vetSpec').innerHTML+=`<option>${s}</option>`);
+    [...new Set(VETS.map(v=>v.city))].forEach(c=>$('#vetCity').innerHTML+=`<option>${c}</option>`);
+  }
+  let list=VETS.filter(v=>v.name.toLowerCase().includes(search)&&(!spec||v.spec===spec)&&(!city||v.city===city));
+  if(sort==='rating')list.sort((a,b)=>b.rating-a.rating);
+  if(sort==='price-asc')list.sort((a,b)=>a.price-b.price);
+  if(sort==='price-desc')list.sort((a,b)=>b.price-a.price);
+  $('#vetsGrid').innerHTML=list.length?list.map(vetCard).join(''):'<div class="col-span-full text-center py-10" style="color:var(--text2)">Hech narsa topilmadi</div>';
+  lucide.createIcons();
+}
+function renderVetDetail(v){
+  $('#vetDetailContent').innerHTML=`
+    <div class="card p-6 grid md:grid-cols-3 gap-6">
+      <img src="${v.photo}" class="w-full h-72 object-cover rounded-2xl">
+      <div class="md:col-span-2">
+        <div class="flex items-center gap-2 flex-wrap"><h1 class="text-2xl font-extrabold">${v.name}</h1>${v.verified?'<span class="chip chip-green"><i data-lucide="check" class="w-3 h-3"></i> Verified</span>':''}</div>
+        <div class="mt-1" style="color:var(--text2)">${v.spec} • ${v.exp} tajriba</div>
+        <div class="mt-2"><span class="star">${stars(v.rating)}</span> ${v.rating}</div>
+        <div class="grid sm:grid-cols-2 gap-3 mt-4 text-sm">
+          <div><b>Ta'lim:</b> ${v.edu}</div><div><b>Klinika:</b> ${v.clinic}</div>
+          <div><b>Manzil:</b> ${v.address}, ${v.city}</div><div><b>Ish vaqti:</b> ${v.hours}</div>
+          <div><b>Konsultatsiya:</b> <span style="color:var(--primary);font-weight:700">${money(v.price)}</span></div>
+        </div>
+        <div class="mt-4"><b class="text-sm">Xizmatlar:</b><div class="flex flex-wrap gap-2 mt-2">${v.services.map(s=>`<span class="chip chip-green">${s}</span>`).join('')}</div></div>
+        <div class="mt-5 p-4 rounded-xl" style="background:var(--secondary)">
+          <div class="font-bold text-sm mb-2">📞 Bog'lanish</div>
+          <div class="space-y-2 text-sm">
+            <div class="flex items-center gap-2"><i data-lucide="phone" class="w-4 h-4" style="color:var(--primary)"></i> <span class="font-bold">${v.phone}</span></div>
+            <div class="flex items-center gap-2"><i data-lucide="mail" class="w-4 h-4" style="color:var(--primary)"></i> <span class="break-all">${v.email}</span></div>
+          </div>
+        </div>
+        <div class="flex flex-wrap gap-2 mt-4">
+          <button class="btn-primary" onclick='openModal("booking",{title:"Bron qilish",type:"vet",id:"${v.id}",name:"${v.name}",price:"${v.price}"})'><i data-lucide="calendar" class="w-4 h-4"></i> Bron qilish</button>
+          <button class="btn-secondary" onclick='openModal("vet-contact",${JSON.stringify(v).replace(/"/g,'&quot;')})'><i data-lucide="phone" class="w-4 h-4"></i> Bog'lanish</button>
+        </div>
+      </div>
+    </div>`;
+  lucide.createIcons();
+}
+
+/* ================= TREATMENT / NUTRITION / CARE ================= */
+function renderTreatment(){
+  const active=window._treatFilter||'Barchasi';
+  const species=[...new Set(TREATMENTS.map(t=>t.species))];
+  $('#treatmentTabs').innerHTML=['Barchasi',...species].map(s=>`<button class="px-4 py-2 rounded-lg font-semibold whitespace-nowrap text-sm" style="${active===s?'background:var(--primary);color:#fff':'background:var(--secondary);color:var(--primary-dark)'}" onclick="window._treatFilter='${s}';renderTreatment()">${s}</button>`).join('');
+  const list=TREATMENTS.filter(t=>active==='Barchasi'||t.species===active);
+  $('#treatmentGrid').innerHTML=list.map(t=>`
+    <div class="card p-4">
+      <img src="${t.img}" class="w-full h-40 object-cover rounded-xl mb-3">
+      <div class="flex justify-between items-start"><div class="font-bold">${t.name}</div><span class="chip ${t.urgent?'chip-red':'chip-yellow'}">${t.urgent?'Shoshilinch':'Oddiy'}</span></div>
+      <div class="text-xs mt-1" style="color:var(--text2)">${t.species}</div>
+      <div class="mt-3"><div class="text-xs font-semibold mb-1" style="color:var(--danger)">Belgilar:</div><div class="text-sm">${t.symptoms}</div></div>
+      <div class="mt-3"><div class="text-xs font-semibold mb-1" style="color:var(--primary)">Davolash:</div><div class="text-sm">${t.treatment}</div></div>
+      <div class="mt-3 p-2 rounded-lg text-xs" style="background:#FEF6E4;color:#8a6a1f">⚠️ Aniq tashxis uchun veterinar bilan bog'laning</div>
+    </div>`).join('');
+}
+function renderNutrition(){
+  $('#nutritionGrid').innerHTML=NUTRITION.map(n=>`
+    <div class="card p-4">
+      <img src="${n.img}" class="w-full h-40 object-cover rounded-xl mb-3">
+      <div class="font-bold">${n.title}</div>
+      <div class="text-xs mt-1" style="color:var(--text2)">${n.species}</div>
+      <div class="mt-3"><div class="text-xs font-semibold mb-1" style="color:var(--primary)">✅ Berish mumkin:</div><ul class="text-sm space-y-1">${n.items.map(i=>`<li>• ${i}</li>`).join('')}</ul></div>
+      <div class="mt-3"><div class="text-xs font-semibold mb-1" style="color:var(--danger)">❌ Berilmaydi:</div><ul class="text-sm space-y-1">${n.avoid.map(i=>`<li>• ${i}</li>`).join('')}</ul></div>
+    </div>`).join('');
+  lucide.createIcons();
+}
+function renderCare(){
+  $('#careGrid').innerHTML=CARE.map(c=>`
+    <div class="card p-5">
+      <div class="w-12 h-12 rounded-xl flex items-center justify-center mb-3" style="background:var(--secondary)"><i data-lucide="${c.icon}" style="color:var(--primary)"></i></div>
+      <div class="font-bold">${c.title}</div>
+      <div class="text-sm mt-2" style="color:var(--text2)">${c.desc}</div>
+    </div>`).join('');
+  lucide.createIcons();
+}
+function renderAdoption(){
+  $('#adoptionGrid').innerHTML=ADOPTION.map(a=>`
+    <div class="card p-4">
+      <img src="${a.img}" class="w-full h-48 object-cover rounded-xl mb-3">
+      <div class="flex justify-between"><div class="font-bold">${a.name}</div><span class="chip ${a.status==='Mavjud'?'chip-green':'chip-yellow'}">${a.status}</span></div>
+      <div class="text-xs mt-1" style="color:var(--text2)">${a.species} • ${a.breed} • ${a.age} • ${a.gender}</div>
+      <div class="text-xs" style="color:var(--text2)">${a.city}</div>
+      <p class="text-sm mt-2">${a.desc}</p>
+      <button class="btn-primary w-full justify-center mt-3" ${a.status!=='Mavjud'?'disabled style="opacity:.5"':''} onclick='openModal("adopt",{name:"${a.name}"})'>Asrab olish</button>
+    </div>`).join('');
+  lucide.createIcons();
+}
+function renderLost(){
+  $('#lostGrid').innerHTML=LOST.map(l=>`
+    <div class="card p-4">
+      <img src="${l.img}" class="w-full h-40 object-cover rounded-xl mb-3">
+      <div class="flex justify-between"><div class="font-bold">${l.name}</div><span class="chip ${l.type==='Yo\'qolgan'?'chip-red':'chip-blue'}">${l.type}</span></div>
+      <div class="text-xs mt-1">${l.species} • ${l.city} • ${l.date}</div>
+      <p class="text-sm mt-2">${l.desc}</p>
+      <div class="text-sm mt-2"><i data-lucide="phone" class="w-3 h-3 inline"></i> ${l.contact}</div>
+    </div>`).join('');
+  lucide.createIcons();
+}
+
+/* ================= AI CHAT ================= */
+const AI_CONFIG = { useDemo: true, openaiKey: '', openaiModel: 'gpt-4o-mini' };
+let chatImageData = null;
+function handleChatImage(e){
+  const file=e.target.files[0]; if(!file)return;
+  if(file.size>5*1024*1024){toast('5MB dan kichik bo\'lsin');return;}
+  const r=new FileReader();
+  r.onload=(ev)=>{ chatImageData=ev.target.result;
+    const p=document.getElementById('chatImagePreview');
+    p.innerHTML=`<img src="${chatImageData}" class="w-full h-full object-cover rounded-xl"><button onclick="event.preventDefault();event.stopPropagation();clearChatImage()" class="absolute top-2 right-2 bg-red-500 text-white rounded-full w-7 h-7 flex items-center justify-center font-bold shadow-lg">×</button>`;
+    lucide.createIcons();
+  };
+  r.readAsDataURL(file);
+}
+function clearChatImage(){ chatImageData=null; document.getElementById('chatImagePreview').innerHTML=`<div><i data-lucide="image-plus" class="w-8 h-8 mx-auto" style="color:var(--primary)"></i><div class="text-xs mt-2" style="color:var(--text2)">Rasm yuklash uchun bosing</div></div>`; document.getElementById('chatImageInput').value=''; lucide.createIcons(); }
+function addChatMessage(text,isUser=false){
+  const box=document.getElementById('chatMessages'); const div=document.createElement('div');
+  div.className=`flex gap-2 ${isUser?'justify-end':''}`;
+  if(isUser){ div.innerHTML=`<div class="rounded-xl p-3 max-w-[85%] text-sm whitespace-pre-wrap" style="background:var(--primary);color:#fff">${text.replace(/\n/g,'<br>')}</div><div class="w-8 h-8 rounded-full flex items-center justify-center shrink-0" style="background:var(--secondary)"><i data-lucide="user" class="w-4 h-4" style="color:var(--primary)"></i></div>`; }
+  else{ div.innerHTML=`<div class="w-8 h-8 rounded-full flex items-center justify-center shrink-0" style="background:var(--secondary)"><i data-lucide="bot" class="w-4 h-4" style="color:var(--primary)"></i></div><div class="bg-gray-50 rounded-xl p-3 max-w-[85%] text-sm whitespace-pre-wrap">${text}</div>`; }
+  box.appendChild(div); box.scrollTop=box.scrollHeight; lucide.createIcons();
+}
+function addChatLoading(){ const box=document.getElementById('chatMessages'); const div=document.createElement('div'); div.id='chatLoading'; div.className='flex gap-2'; div.innerHTML=`<div class="w-8 h-8 rounded-full flex items-center justify-center shrink-0" style="background:var(--secondary)"><i data-lucide="bot" class="w-4 h-4" style="color:var(--primary)"></i></div><div class="bg-gray-50 rounded-xl p-3"><div class="flex gap-1"><div class="w-2 h-2 rounded-full animate-bounce" style="background:var(--text2)"></div><div class="w-2 h-2 rounded-full animate-bounce" style="background:var(--text2);animation-delay:.15s"></div><div class="w-2 h-2 rounded-full animate-bounce" style="background:var(--text2);animation-delay:.3s"></div></div></div>`; box.appendChild(div); box.scrollTop=box.scrollHeight; lucide.createIcons(); }
+function removeChatLoading(){ document.getElementById('chatLoading')?.remove(); }
+function demoAIResponse(species,age,breed,symptoms){
+  const r={
+    'It':`🐕 **${breed||'It'} (${age||'yosh noma\'lum'}) — tahlil:**\n\n**Belgilar:** ${symptoms||'aniqlanmagan'}\n\n**Ehtimoliy sabablar:**\n1. Ovqat hazm qilish muammosi\n2. Infeksiya\n3. Allergiya\n4. Parazitlar\n\n**Tavsiya:**\n- 24 soat ovqatni kuzating\n- Toza suv bering\n- 48 soat ichida yaxshilanmasa — veterinar\n\n⚕️ **Muhim:** Bu umumiy maslahat.`,
+    'Mushuk':`🐈 **Mushuk — tahlil:**\n**Belgilar:** ${symptoms||'aniqlanmagan'}\n\n**Tavsiya:** Suv iste'molini kuzating. 24 soatdan ortiq ovqat yemasa — veterinar!`,
+    'Quyon':`🐇 **Quyon — tahlil:**\n**Belgilar:** ${symptoms||'aniqlanmagan'}\n\n**Tavsiya:** Pichan doim bo'lsin. 12 soatdan ortiq najas bo'lmasa — veterinar!`,
+    'Parrot':`🦜 **To'ti — tahlil:**\n**Belgilar:** ${symptoms||'aniqlanmagan'}\n\n**Tavsiya:** Harorat 18-24°C. Nafas qiyinligi bo'lsa — veterinar!`,
+    'Boshqa':`🐾 **Umumiy tahlil:**\n**Belgilar:** ${symptoms||'aniqlanmagan'}\n\n**Tavsiya:** Xatti-harakatni kuzating. 24-48 soat ichida yaxshilanmasa — veterinarga.`
+  };
+  return r[species]||r['Boshqa'];
+}
+async function analyzePet(){
+  const species=document.getElementById('chatSpecies').value;
+  const age=document.getElementById('chatAge').value.trim();
+  const breed=document.getElementById('chatBreed').value.trim();
+  const symptoms=document.getElementById('chatSymptoms').value.trim();
+  if(!chatImageData&&!symptoms){toast('Rasm yuklang yoki belgilarni yozing');return;}
+  let userMsg=`${species}`; if(breed)userMsg+=` (${breed})`; if(age)userMsg+=`, ${age}`; if(symptoms)userMsg+=`\n${symptoms}`; if(chatImageData)userMsg+=`\n[📷 Rasm]`;
+  addChatMessage(userMsg,true);
+  document.getElementById('chatSymptoms').value='';
+  addChatLoading();
+  document.getElementById('chatSubmitBtn').disabled=true;
+  try{
+    if(AI_CONFIG.useDemo||!AI_CONFIG.openaiKey){
+      await new Promise(r=>setTimeout(r,1500));
+      removeChatLoading();
+      addChatMessage(demoAIResponse(species,age,breed,symptoms));
+    }else{
+      const response=await callOpenAI(species,age,breed,symptoms,chatImageData);
+      removeChatLoading();
+      addChatMessage(response);
+    }
+  }catch(err){ removeChatLoading(); addChatMessage('❌ '+err.message); }
+  finally{ document.getElementById('chatSubmitBtn').disabled=false; }
+}
+async function callOpenAI(species,age,breed,symptoms,imageBase64){
+  const messages=[{role:'system',content:'Siz PETCARE veterinariya AI yordamchisisiz. O\'zbek tilida qisqa maslahat bering.'}];
+  const uc=[]; if(imageBase64)uc.push({type:'image_url',image_url:{url:imageBase64}});
+  uc.push({type:'text',text:`Hayvon: ${species}, yoshi: ${age}, belgilar: ${symptoms}`});
+  messages.push({role:'user',content:uc});
+  const res=await fetch('https://api.openai.com/v1/chat/completions',{method:'POST',headers:{'Content-Type':'application/json','Authorization':`Bearer ${AI_CONFIG.openaiKey}`},body:JSON.stringify({model:AI_CONFIG.openaiModel,messages,max_tokens:800})});
+  if(!res.ok){const d=await res.json().catch(()=>({}));throw new Error(d.error?.message||'AI xatolik');}
+  const data=await res.json(); return data.choices[0].message.content;
+}
+
+/* ================= INIT — /admin URL tekshiruvi ================= */
+function isAdminUrl(){
+  const p = window.location.pathname.toLowerCase();
+  const h = window.location.hash.toLowerCase();
+  return p === '/admin' || p.endsWith('/admin') || p.endsWith('/admin/') || h === '#admin' || h === '#/admin';
+}
+
+window.addEventListener('DOMContentLoaded', () => {
+  const saved = localStorage.getItem('petcare_db');
+  if (saved) {
+    const d = JSON.parse(saved);
+    DB.appointments = d.appointments || [];
+    DB.pets = d.pets || [];
+  }
+  if (sessionStorage.getItem('petcare_admin') === '1') adminLoggedIn = true;
+  renderHome();
+  lucide.createIcons();
+  if (isAdminUrl()) openAdmin();
+});
+
+window.addEventListener('hashchange', () => {
+  if (isAdminUrl()) {
+    openAdmin();
+  } else if (document.body.classList.contains('admin-mode')) {
+    document.body.classList.remove('admin-mode');
+    document.getElementById('adminLoginView').style.display = 'none';
+    document.getElementById('adminDashView').style.display = 'none';
+  }
+});
+</script>
+</body>
+</html>
